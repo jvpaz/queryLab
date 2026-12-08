@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useMemo, useState } from "react";
 import {
   Background,
   Controls,
@@ -21,9 +21,7 @@ import {
   Table2,
   WandSparkles,
 } from "lucide-react";
-import { executeBatch, getDatabase} from "@/lib/db/engine";
 import { useWorkspaceStore } from "@/store/workspace";
-import { sampleTables, seedSql } from "../sample";
 import TableNode, { type TableFlowNode } from "./TableNode";
 import RelationEdge from "./RelationEdge";
 import RelationModal from "./RelationModal";
@@ -32,44 +30,10 @@ import { useQueryHooks } from "../hooks/useQueryHooks";
 import { useTableUtils } from "../hooks/useTableUtils";
 import { useWorkspaceActions } from "../hooks/useWorkspaceActions";
 import { useCanvasActions } from "../hooks/useCanvasActions";
+import { useDatabaseDiagram } from "../hooks/useDatabaseDiagram";
+import { useSqlImport } from "../hooks/useSqlImport";
 const nodeTypes = { table: TableNode };
 const edgeTypes = { relation: RelationEdge };
-
-// TODO - Tirar isso daqui quando tiver tempo
-
-const seedDatabase: boolean = false;
-console.log("Seed database:", seedDatabase);
-const initialSql =
-  "SELECT\n  c.name AS cliente,\n  COUNT(o.id) AS total_pedidos,\n  ROUND(SUM(o.total), 2) AS valor_total\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id\nORDER BY valor_total DESC;";
-const initialEdges: Edge[] = [
-  {
-    id: "0",
-    source: "customers",
-    target: "orders",
-    label: "1 : N",
-    type: "smoothstep",
-    style: { stroke: "#596373" },
-    labelStyle: { fill: "#a5adba", fontSize: 10 },
-  },
-  {
-    id: "1",
-    source: "orders",
-    target: "order_items",
-    label: "1 : N",
-    type: "smoothstep",
-    style: { stroke: "#596373" },
-    labelStyle: { fill: "#a5adba", fontSize: 10 },
-  },
-  {
-    id: "2",
-    source: "products",
-    target: "order_items",
-    label: "1 : N",
-    type: "smoothstep",
-    style: { stroke: "#596373" },
-    labelStyle: { fill: "#a5adba", fontSize: 10 },
-  },
-];
 
 export function QueryLab() {
   const sql = useWorkspaceStore((state) => state.sql);
@@ -82,63 +46,27 @@ export function QueryLab() {
 
   const setQueryError = useWorkspaceStore((state) => state.setQueryError);
   const [nodes, setNodes, onNodesChange] = useNodesState<TableFlowNode>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(seedDatabase ? initialEdges : []);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [edgeForRelationType, setEdgeForRelationType] = useState<Edge | null>(null);
   const [relationType, setRelationType] = useState("1:N");
   const [relationModalPosition, setRelationModalPosition] = useState({ x: 0, y: 0 });
-  const [ready, setReady] = useState(false);
   const [rowCount, setRowCount] = useState(20);
   const edgeTypesMap = useMemo(() => edgeTypes, []);
   const nodeTypesMap = useMemo(() => nodeTypes, []);
-  const { notify, notice, noticeTimer } = useNotice();
-  const { runQuery } = useQueryHooks({ nodes, setNodes, edges, setEdges });
+  const { notify, notice } = useNotice();
+  const { ready, refreshDiagram } = useDatabaseDiagram({ setNodes, setEdges, setSql });
+  const { fileInputRef: sqlFileInput, handleFileChange: handleSqlImport, openFilePicker } = useSqlImport({
+    nodes,
+    notify,
+    refreshDiagram,
+  });
+  const { runQuery } = useQueryHooks({ nodes, refreshDiagram });
   const {insertTable, deleteTables} = useTableUtils({tables, setTables, setNodes, notify, rowCount});
   const { downloadDb, save } = useWorkspaceActions({ notify, sql, tables });
   const { onConnect, onEdgeClick, handleEdgesChange, saveRelationType } = useCanvasActions({ edges, setEdges, onEdgesChange, setQueryError, setEdgeForRelationType, edgeForRelationType, relationType, setRelationType, setRelationModalPosition });
 
-
 //TODO - Mover funções e afins para um hook dedicado, para não poluir o componente principal.
 //TODO - Quebrar o componente em subcomponentes no futuro, para não poluir o componente principal.
-
-  useEffect(() => {
-    let active = true;
-    async function initialize() {
-      try {
-        await getDatabase();
-        if (seedDatabase) {
-          await executeBatch(seedSql);
-        }
-        if (!active) return;
-
-        if(seedDatabase) {
-        setTables(sampleTables);
-
-        setNodes(
-          sampleTables.map((table) => ({
-            id: table.id,
-            type: "table",
-            position: table.position,
-            data: table,
-          })),
-        );
-        
-        setSql(seedDatabase ? initialSql : "");
-      }
-        setReady(true);
-      } catch (error) {
-        setQueryError(
-          error instanceof Error ? error.message : "Falha ao iniciar PostgreSQL.",
-        );
-      }
-    }
-    initialize();
-    return () => {
-      active = false;
-      if (noticeTimer.current) clearTimeout(noticeTimer.current);
-    };
-  }, [setNodes, setQueryError, setSql, setTables]);
-
-
 
   const hasResult = !!result && result.columns.length > 0;
 
@@ -184,13 +112,18 @@ export function QueryLab() {
             <Plus size={14} />
             Tabela
           </button>
+          <input
+            ref={sqlFileInput}
+            type="file"
+            accept=".sql,application/sql,text/plain"
+            onChange={handleSqlImport}
+            hidden
+            aria-label="Selecionar arquivo SQL para importar"
+          />
           <button
             className="btn btn-ghost"
-            onClick={() =>
-              notify(
-                "Importação de schema ainda em desenvolvimento!",
-              )
-            }
+            onClick={openFilePicker}
+            disabled={!ready}
           >
             <Download size={14} />
             Importar SQL

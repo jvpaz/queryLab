@@ -1,9 +1,10 @@
 import { TableFlowNode } from "@/features/workspace/components/TableNode";
 import { Edge, OnEdgesChange } from "@xyflow/react";
+import type { Dispatch, SetStateAction } from "react";
 import { TableDefinition } from "./database";
 
 export type CanvasActionsParams = {
-  setEdges: (edges: any) => void;
+  setEdges: Dispatch<SetStateAction<Edge[]>>;
   edges: Edge[];
   onEdgesChange: OnEdgesChange<Edge>;
   setQueryError: (error: string | null) => void;
@@ -14,11 +15,22 @@ export type CanvasActionsParams = {
   setRelationModalPosition: (position: { x: number; y: number }) => void;
 }
 
+export type DatabaseDiagramParams = {
+  setNodes: (nodes: TableFlowNode[]) => void;
+  setEdges: (edges: Edge[]) => void;
+  setSql: (sql: string) => void;
+};
+
+export type SqlImportParams = {
+  nodes: TableFlowNode[];
+  notify: (message: string) => void;
+  refreshDiagram: (nodes?: TableFlowNode[]) => Promise<void>;
+};
+
+
 export type QueryHookParams = {
     nodes: TableFlowNode[];
-    setNodes: (nodes: TableFlowNode[]) => void;
-    edges: Edge[];
-    setEdges: (edges: Edge[]) => void;
+    refreshDiagram: (nodes?: TableFlowNode[]) => Promise<void>;
 }
 
 export type WorkspaceActionsParams = {

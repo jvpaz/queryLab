@@ -14,7 +14,7 @@ export function useCanvasActions({setEdges, edges, onEdgesChange, setQueryError,
       const ok = await handleEdgeConnection(connection);
     if (!ok) return;
 
-      setEdges((current: any) =>
+      setEdges((current) =>
         addEdge<Edge>(
           { ...connection, type: "relation", style: { stroke: "#596373" } },
           current,
@@ -60,8 +60,8 @@ export function useCanvasActions({setEdges, edges, onEdgesChange, setQueryError,
       return;
     }
 
-    setEdges((current: any) =>
-      current.map((edge: any) =>
+    setEdges((current) =>
+      current.map((edge) =>
         edge.id === edgeForRelationType.id
           ? { ...edge, label: relationType }
           : edge,

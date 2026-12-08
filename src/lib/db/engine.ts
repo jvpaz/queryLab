@@ -64,7 +64,7 @@ export async function getSchema(): Promise<TableDefinition[]> {
         [name],
       );
       const countResult = await db.query<{ count: string }>(
-        `SELECT COUNT(*)::text AS count FROM ${handleQuote(name)};`,
+        `SELECT COUNT(*)::text AS count FROM ${handleQuote("public")}.${handleQuote(name)};`,
       );
 
       return {
@@ -186,7 +186,21 @@ export async function executeBatch(sql: string) {
 
 export async function importDatabase(bytes: Uint8Array) {
   const db = await getDatabase();
-  await db.exec(new TextDecoder().decode(bytes));
+  try {
+    await db.exec(new TextDecoder().decode(bytes));
+    //Gambiarra para garantir que o search_path seja restaurado para public após a importação do banco de dados, mesmo que ocorra algum erro durante a execução do SQL.
+    await db.exec("SET search_path TO public;");
+  } catch (error) {
+    try {
+      await db.exec("ROLLBACK;");
+    } catch {
+    }
+    try {
+      await db.exec("SET search_path TO public;");
+    } catch {
+    }
+    throw error;
+  }
 }
 
 export async function exportDatabase() {
