@@ -1,5 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { executeBatch } from "@/lib/db/engine";
+import { handleQuote } from "@/features/workspace/utils/handleQuote";
 import type { TableDefinition } from "@/types/database";
 
 //TODO - Mudança do sql.js pra o pglite quebrou tudo, tem que arrumar a maioria das coisas, por enquanto nada funciona.
@@ -28,10 +29,6 @@ function valueFor(columnName: string, type: string): string | number {
   return faker.lorem.word();
 }
 
-function quoteIdentifier(identifier: string) {
-  return `"${identifier.replaceAll('"', '""')}"`;
-}
-
 function quoteValue(value: string | number) {
   return typeof value === "number"
     ? String(value)
@@ -48,7 +45,7 @@ export async function generateRows(table: TableDefinition, count: number) {
     const values = columns.map((column) =>
       quoteValue(valueFor(column.name, column.type)),
     );
-    return `INSERT INTO ${quoteIdentifier(table.name)} (${columns.map((column) => quoteIdentifier(column.name)).join(", ")}) VALUES (${values.join(", ")});`;
+    return `INSERT INTO ${handleQuote(table.name)} (${columns.map((column) => handleQuote(column.name)).join(", ")}) VALUES (${values.join(", ")});`;
   });
   await executeBatch(statements.join("\n"));
 }

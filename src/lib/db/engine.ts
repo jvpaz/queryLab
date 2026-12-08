@@ -1,13 +1,14 @@
 import { PGlite } from "@electric-sql/pglite";
 import type { ForeignKeyDefinition, TableDefinition } from "@/types/database";
+import { handleQuote } from "@/features/workspace/utils/handleQuote";
 import { pgDump } from "@electric-sql/pglite-tools/pg_dump";
 
 let databasePromise: Promise<PGlite> | undefined;
-const quoteIdentifier = (identifier: string) => `"${identifier.replaceAll('"', '""')}"`;
+const DATABASE_DATA_DIR = "idb://querylab-database";
 
 export async function getDatabase(): Promise<PGlite> {
   if (!databasePromise) {
-    databasePromise = PGlite.create().catch((error: unknown) => {
+    databasePromise = PGlite.create(DATABASE_DATA_DIR).catch((error: unknown) => {
       databasePromise = undefined;
       throw error;
     });
@@ -62,9 +63,8 @@ export async function getSchema(): Promise<TableDefinition[]> {
          ORDER BY c.ordinal_position;`,
         [name],
       );
-      const quote = (identifier: string) => `"${identifier.replaceAll('"', '""')}"`;
       const countResult = await db.query<{ count: string }>(
-        `SELECT COUNT(*)::text AS count FROM ${quote(name)};`,
+        `SELECT COUNT(*)::text AS count FROM ${handleQuote(name)};`,
       );
 
       return {
@@ -168,7 +168,7 @@ export async function dropForeignKeyForRelation(relation: {
       constraint.source_column === targetColumn && constraint.target_column === sourceColumn),
   );
   for (const constraint of matching) {
-    await db.exec(`ALTER TABLE ${quoteIdentifier(constraint.source_table)} DROP CONSTRAINT ${quoteIdentifier(constraint.constraint_name)};`);
+    await db.exec(`ALTER TABLE ${handleQuote(constraint.source_table)} DROP CONSTRAINT ${handleQuote(constraint.constraint_name)};`);
   }
 }
 
