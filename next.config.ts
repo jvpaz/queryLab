@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
-      module: { browser: "./src/lib/empty-module.ts" },
+      module: { browser: "./src/presentation/workspace/utils/empty-module.ts" },
     },
   },
   

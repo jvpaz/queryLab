@@ -31,7 +31,7 @@ export function useWorkspaceActions({notify, sql, tables}: WorkspaceActionsParam
         tables,
         updatedAt: Date.now(),
       });
-      notify("Salvamento de workspace ainda em desenvolvimento.");
+      notify("Workspace Salvo.");
     } catch {
       notify("Não foi possível salvar no navegador.");
     }
