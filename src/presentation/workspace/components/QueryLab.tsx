@@ -33,6 +33,7 @@ import { useWorkspaceActions } from "../hooks/useWorkspaceActions";
 import { useCanvasActions } from "../hooks/useCanvasActions";
 import { useDatabaseDiagram } from "../hooks/useDatabaseDiagram";
 import { useSqlImport } from "../hooks/useSqlImport";
+import { Group, Panel, Separator } from "react-resizable-panels";
 const nodeTypes = { table: TableNode };
 const edgeTypes = { relation: RelationEdge };
 
@@ -126,7 +127,13 @@ export function QueryLab() {
           </button>
         </div>
       </div>
-      <div className="workspace">
+      <Group
+        orientation="horizontal"
+        className="workspace"
+        style={{ height: "auto", flex: "1 1 0", minHeight: 0 }}
+      >
+        <Panel defaultSize={65} minSize={35} collapsible
+  collapsedSize={0}>
         <section className="canvas-section">
           <div className="workspace-title">
             <div className="workspace-title">
@@ -175,6 +182,10 @@ export function QueryLab() {
             </ReactFlow>
           </div>
         </section>
+        </Panel>
+        <Separator className="resize-handle" />
+        <Panel defaultSize={35} minSize={20} collapsible
+  collapsedSize={0}>
         <aside className="panel">
           <div className="panel-title">
             <span>Editor SQL</span>
@@ -218,7 +229,7 @@ export function QueryLab() {
               aria-label="Editor de consulta SQL"
             />
             <div className="editor-foot">
-              <span>⌘ / Ctrl + Enter para executar</span>
+              <span className="editor-hint">⌘ / Ctrl + Enter para executar</span>
               <div className="editor-actions">
                 <select
                   className="select"
@@ -284,7 +295,8 @@ export function QueryLab() {
             </div>
           </div>
         </aside>
-      </div>
+        </Panel>
+      </Group>
       {edgeForRelationType && 
         <RelationModal 
           relationModalPosition={relationModalPosition}
