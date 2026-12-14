@@ -13,6 +13,7 @@ import {
 import {
   Braces,
   CircleHelp,
+  Database,
   Download,
   Play,
   Plus,
@@ -62,7 +63,7 @@ export function QueryLab() {
   });
   const { runQuery } = useQueryHooks({ nodes, refreshDiagram });
   const {insertTable, deleteTables} = useTableUtils({tables, setTables, setNodes, notify, rowCount});
-  const { downloadDb, save } = useWorkspaceActions({ notify, sql, tables });
+  const { downloadDb } = useWorkspaceActions({ notify, sql, tables });
   const { onConnect, onEdgeClick, handleEdgesChange, saveRelationType } = useCanvasActions({ edges, setEdges, onEdgesChange, setQueryError, setEdgeForRelationType, edgeForRelationType, relationType, setRelationType, setRelationModalPosition });
 
 //TODO - Mover funções e afins para um hook dedicado, para não poluir o componente principal.
@@ -73,45 +74,21 @@ export function QueryLab() {
   return (
     <main className="app-shell" onClick={edgeForRelationType ? () => setEdgeForRelationType(null) : undefined} onDrag={edgeForRelationType ? () => setEdgeForRelationType(null) : undefined}>
       <a className="skip-link" href="#sql-editor">Pular para o editor SQL</a>
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark">
-            <Braces size={16} />
-          </span>
-          <span>
-            querylab<small> / Simulador</small>
-          </span>
-        </div>
-        <div className="top-actions">
-          <span className="status-pill">
-            <i className="dot" />
-            {ready ? "PostgreSQL local ativo" : "Iniciando banco…"}
-          </span>
-          <button className="btn btn-ghost" aria-label="Ajuda">
-            <CircleHelp size={15} />
-          </button>
-          <button className="btn" onClick={save}>
-            <Save size={14} />
-            Salvar
-          </button>
-          <button className="btn btn-primary" onClick={downloadDb}>
-            <Download size={14} />
-            Exportar .sql
-          </button>
-        </div>
-      </header>
       <div className="toolbar">
         <div className="toolbar-group">
+          <div className="brand">
+          <span className="brand-mark">
+            <Database size={20} />
+          </span>
+          <span>
+            queryLab
+          </span>
+        </div>
           <span className="muted" style={{ fontSize: 10 }}>
             ● Salvo localmente
           </span>
         </div>
         <div className="toolbar-group">
-          <span className="toolbar-label">Adicionar ao canvas</span>
-          <button className="btn btn-ghost" onClick={insertTable}>
-            <Plus size={14} />
-            Tabela
-          </button>
           <input
             ref={sqlFileInput}
             type="file"
@@ -120,19 +97,32 @@ export function QueryLab() {
             hidden
             aria-label="Selecionar arquivo SQL para importar"
           />
+                  <div className="top-actions">
+          <span className="status-pill">
+            <i className="dot" />
+            {ready ? "PostgreSQL local ativo" : "Iniciando banco…"}
+          </span>
+        </div>
           <button
             className="btn btn-ghost"
             onClick={openFilePicker}
             disabled={!ready}
           >
             <Download size={14} />
-            Importar SQL
+            Importar .sql
+          </button>
+          <button className="btn btn-primary" onClick={downloadDb}>
+            <Download size={14} />
+            Exportar .sql
           </button>
           <button
             className="btn btn-ghost"
             onClick={() => notify("Configurações ainda em desenvolvimento!")}
           >
             <Settings2 size={14} />
+          </button>
+                    <button className="btn btn-ghost" aria-label="Ajuda">
+            <CircleHelp size={15} />
           </button>
         </div>
       </div>
