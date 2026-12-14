@@ -184,33 +184,6 @@ export function QueryLab() {
               <MiniMap nodeColor="#333b49" maskColor="#111318cc" />
             </ReactFlow>
           </div>
-          <div className="schema-panel">
-            <div className="schema-header">
-              <h2>Estrutura do schema</h2>
-              <span className="muted" style={{ fontWeight: 400 }}>
-                {tables.length} tabelas ·{" "}
-                {tables.reduce((n, table) => n + table.columns.length, 0)}{" "}
-                colunas
-              </span>
-            </div>
-            <div className="schema-content">
-              {tables.length ? <ul className="schema-list">
-                {tables.map((table) => (
-                  <li className="schema-card" key={table.id}>
-                    <h3>{table.name}</h3>
-                    <ul className="schema-columns">
-                      {table.columns.map((column) => <li key={column.name}>
-                        <span>{column.name}</span><span>{column.type}</span>
-                        {column.primaryKey && <span>chave primária</span>}
-                        {column.foreignKey && <span>chave estrangeira</span>}
-                      </li>)}
-                    </ul>
-                    <span>{table.columns.length} colunas, {table.rowCount ?? 0} linhas</span>
-                  </li>
-                ))}
-              </ul> : <p className="schema-empty">Nenhuma tabela no schema.</p>}
-            </div>
-          </div>
         </section>
         <aside className="panel">
           <div className="panel-title">
